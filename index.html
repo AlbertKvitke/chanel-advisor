@@ -141,7 +141,32 @@ const CH = [
   {id:'ostrovok', group:'Аренда жилья', name:'Ostrovok.ru',
    tip:'Площадка для гостиниц и апартаментов, которой пользуются туристы и командировочные. Подходит для курортных и деловых городов. Уточните условия подключения апартаментов.'},
   {id:'yandex_travel', group:'Аренда жилья', name:'Яндекс Путешествия',
-   tip:'Размещение через партнёрскую программу сервиса, связанного с Яндекс Поиском. Полезно для туристов, которые ищут жильё в конкретном городе.'}
+   tip:'Размещение через партнёрскую программу сервиса, связанного с Яндекс Поиском. Полезно для туристов, которые ищут жильё в конкретном городе.'},
+  {id:'tvil', group:'Аренда жилья', name:'Твил (Tvil.ru)',
+   tip:'Квартиры, гостевые дома и апартаменты, особенно в частном секторе и на юге. Опишите близость к морю и инфраструктуру. Сервис часто возвращает деньги при отмене бонусами, объясните это гостям.'},
+  {id:'avito_travel', group:'Аренда жилья', name:'Авито Путешествия',
+   tip:'Посуточная аренда квартир и загородных домов от частных лиц и управляющих компаний. Добавьте фото, цену и календарь, поднимайте объявление платно в сезон.'},
+  {id:'zhilibyli', group:'Аренда жилья', name:'ЖилиБыли',
+   tip:'Площадка краткосрочной аренды квартир и частного жилья. Заполните профиль, отвечайте на заявки быстро и собирайте отзывы.'},
+  {id:'kvartirka', group:'Аренда жилья', name:'Квартирка',
+   tip:'Площадка краткосрочной аренды квартир и частного жилья. Точные фото, понятная цена и быстрый ответ на заявки повышают конверсию.'},
+
+  {id:'onetwotrip', group:'Отели и билеты', name:'OneTwoTrip',
+   tip:'Бронирование отелей и билетов с расширенными фильтрами. Проверьте, как подключить апартаменты, и отметьте объекты, где бронь возможна без карты.'},
+  {id:'otello', group:'Отели и билеты', name:'Отелло (2ГИС)',
+   tip:'Поиск отелей по карте и текстовым запросам. Заполните карточку объекта в 2ГИС полностью: фото, часы работы, услуги.'},
+  {id:'hotels101', group:'Отели и билеты', name:'101Hotels',
+   tip:'Отели и базы размещения в России и за рубежом с бонусной системой. Подходит для загородных баз и мини-отелей.'},
+  {id:'bronevik', group:'Отели и билеты', name:'Броневик (Bronevik)',
+   tip:'Прямые договоры с объектами размещения. Часто используется для деловых поездок, поэтому ориентируйтесь на командировочных и корпоративных клиентов.'},
+  {id:'t_travel', group:'Отели и билеты', name:'Т-Путешествия (Т-Банк)',
+   tip:'Бронирование жилья и билетов в приложении Т-Банка. Подходит для аудитории, которая уже пользуется банковским приложением.'},
+  {id:'ozon_travel', group:'Отели и билеты', name:'Ozon Travel',
+   tip:'Бронирование отелей и билетов на базе Ozon. Подходит для мини-отелей и гостевых домов, которые хотят выйти на аудиторию маркетплейса.'},
+  {id:'tutu', group:'Отели и билеты', name:'Туту.ру Отели',
+   tip:'Поиск и онлайн-оплата отелей в связке с билетами Туту.ру. Подходит гостиницам, которые работают с транзитными и туристическими гостями.'},
+  {id:'gostigo', group:'Отели и билеты', name:'GostiGO',
+   tip:'Поиск и бронирование гостиниц в России. Заполните карточку объекта полностью, чтобы попасть в результаты поиска.'}
 ];
 
 const CATS = {
@@ -204,27 +229,27 @@ Object.keys(CITY_ALIASES).forEach(a => { CITY_TIER_NORM[norm(a)] = CITY_TIERS[CI
 
 // Пригодность канала для категории, 0–10 (0 = не подходит).
 const FIT = {
-  retail_mass:  {tg_posts:6, tg_own:4, tg_ads:6, vk_ads:6, bloggers:5, yd_direct:6, yd_maps:3, seo:3, avito:7, marketplaces:10, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0},
-  retail_niche: {tg_posts:7, tg_own:6, tg_ads:5, vk_ads:5, bloggers:8, yd_direct:5, yd_maps:3, seo:4, avito:4, marketplaces:7, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0},
-  local:        {tg_posts:5, tg_own:5, tg_ads:4, vk_ads:6, bloggers:4, yd_direct:8, yd_maps:10, seo:7, avito:8, marketplaces:0, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0},
-  b2b:          {tg_posts:4, tg_own:4, tg_ads:6, vk_ads:4, bloggers:3, yd_direct:8, yd_maps:6, seo:8, avito:2, marketplaces:0, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0},
-  edu:          {tg_posts:7, tg_own:7, tg_ads:6, vk_ads:6, bloggers:8, yd_direct:7, yd_maps:4, seo:6, avito:3, marketplaces:0, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0},
-  rental:       {tg_posts:7, tg_own:7, tg_ads:5, vk_ads:5, bloggers:6, yd_direct:8, yd_maps:8, seo:8, avito:6, marketplaces:0, cian:7, yd_realty:8, domclick:6, sutochno:10, ostrovok:9, yandex_travel:8},
-  other:        {tg_posts:5, tg_own:5, tg_ads:5, vk_ads:5, bloggers:5, yd_direct:5, yd_maps:5, seo:5, avito:5, marketplaces:5, cian:2, yd_realty:2, domclick:2, sutochno:2, ostrovok:2, yandex_travel:2}
+  retail_mass:  {tg_posts:6, tg_own:4, tg_ads:6, vk_ads:6, bloggers:5, yd_direct:6, yd_maps:3, seo:3, avito:7, marketplaces:10, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0, tvil:0, avito_travel:0, zhilibyli:0, kvartirka:0, onetwotrip:0, otello:0, hotels101:0, bronevik:0, t_travel:0, ozon_travel:0, tutu:0, gostigo:0},
+  retail_niche: {tg_posts:7, tg_own:6, tg_ads:5, vk_ads:5, bloggers:8, yd_direct:5, yd_maps:3, seo:4, avito:4, marketplaces:7, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0, tvil:0, avito_travel:0, zhilibyli:0, kvartirka:0, onetwotrip:0, otello:0, hotels101:0, bronevik:0, t_travel:0, ozon_travel:0, tutu:0, gostigo:0},
+  local:        {tg_posts:5, tg_own:5, tg_ads:4, vk_ads:6, bloggers:4, yd_direct:8, yd_maps:10, seo:7, avito:8, marketplaces:0, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0, tvil:0, avito_travel:0, zhilibyli:0, kvartirka:0, onetwotrip:0, otello:0, hotels101:0, bronevik:0, t_travel:0, ozon_travel:0, tutu:0, gostigo:0},
+  b2b:          {tg_posts:4, tg_own:4, tg_ads:6, vk_ads:4, bloggers:3, yd_direct:8, yd_maps:6, seo:8, avito:2, marketplaces:0, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0, tvil:0, avito_travel:0, zhilibyli:0, kvartirka:0, onetwotrip:0, otello:0, hotels101:0, bronevik:0, t_travel:0, ozon_travel:0, tutu:0, gostigo:0},
+  edu:          {tg_posts:7, tg_own:7, tg_ads:6, vk_ads:6, bloggers:8, yd_direct:7, yd_maps:4, seo:6, avito:3, marketplaces:0, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0, tvil:0, avito_travel:0, zhilibyli:0, kvartirka:0, onetwotrip:0, otello:0, hotels101:0, bronevik:0, t_travel:0, ozon_travel:0, tutu:0, gostigo:0},
+  rental:       {tg_posts:7, tg_own:7, tg_ads:5, vk_ads:5, bloggers:6, yd_direct:8, yd_maps:8, seo:8, avito:6, marketplaces:0, cian:7, yd_realty:8, domclick:6, sutochno:10, ostrovok:9, yandex_travel:8, tvil:7, avito_travel:7, zhilibyli:6, kvartirka:6, onetwotrip:6, otello:6, hotels101:6, bronevik:5, t_travel:6, ozon_travel:5, tutu:6, gostigo:6},
+  other:        {tg_posts:5, tg_own:5, tg_ads:5, vk_ads:5, bloggers:5, yd_direct:5, yd_maps:5, seo:5, avito:5, marketplaces:5, cian:2, yd_realty:2, domclick:2, sutochno:2, ostrovok:2, yandex_travel:2, tvil:2, avito_travel:2, zhilibyli:2, kvartirka:2, onetwotrip:2, otello:2, hotels101:2, bronevik:2, t_travel:2, ozon_travel:2, tutu:2, gostigo:2}
 };
 
 // Пригодность канала для цели, 0–10.
 const GOAL = {
-  sales:     {tg_posts:6, tg_own:5, tg_ads:6, vk_ads:6, bloggers:6, yd_direct:9, yd_maps:6, seo:5, avito:7, marketplaces:9, cian:5, yd_realty:6, domclick:5, sutochno:8, ostrovok:7, yandex_travel:6},
-  leads:     {tg_posts:6, tg_own:6, tg_ads:7, vk_ads:6, bloggers:6, yd_direct:9, yd_maps:8, seo:7, avito:6, marketplaces:3, cian:8, yd_realty:8, domclick:7, sutochno:8, ostrovok:6, yandex_travel:6},
-  awareness: {tg_posts:8, tg_own:8, tg_ads:7, vk_ads:7, bloggers:9, yd_direct:4, yd_maps:3, seo:4, avito:3, marketplaces:6, cian:4, yd_realty:4, domclick:4, sutochno:5, ostrovok:4, yandex_travel:5}
+  sales:     {tg_posts:6, tg_own:5, tg_ads:6, vk_ads:6, bloggers:6, yd_direct:9, yd_maps:6, seo:5, avito:7, marketplaces:9, cian:5, yd_realty:6, domclick:5, sutochno:8, ostrovok:7, yandex_travel:6, tvil:6, avito_travel:7, zhilibyli:5, kvartirka:5, onetwotrip:7, otello:5, hotels101:6, bronevik:6, t_travel:6, ozon_travel:6, tutu:6, gostigo:5},
+  leads:     {tg_posts:6, tg_own:6, tg_ads:7, vk_ads:6, bloggers:6, yd_direct:9, yd_maps:8, seo:7, avito:6, marketplaces:3, cian:8, yd_realty:8, domclick:7, sutochno:8, ostrovok:6, yandex_travel:6, tvil:6, avito_travel:7, zhilibyli:5, kvartirka:5, onetwotrip:6, otello:5, hotels101:6, bronevik:5, t_travel:5, ozon_travel:5, tutu:6, gostigo:5},
+  awareness: {tg_posts:8, tg_own:8, tg_ads:7, vk_ads:7, bloggers:9, yd_direct:4, yd_maps:3, seo:4, avito:3, marketplaces:6, cian:4, yd_realty:4, domclick:4, sutochno:5, ostrovok:4, yandex_travel:5, tvil:4, avito_travel:4, zhilibyli:3, kvartirka:3, onetwotrip:4, otello:4, hotels101:4, bronevik:3, t_travel:4, ozon_travel:4, tutu:4, gostigo:3}
 };
 
 // Тип посуточного размещения: множитель для каналов (только для категории «аренда»).
 const RENT_TYPE_MULT = {
-  flats:      {sutochno:1.1, cian:1.1, yd_realty:1.1, avito:1.1, ostrovok:0.8, yandex_travel:0.8},
-  aparthotel: {ostrovok:1.15, yandex_travel:1.1, sutochno:1.05, cian:0.85, yd_realty:0.85, avito:0.9, domclick:0.9},
-  hotel:      {ostrovok:1.2, yandex_travel:1.2, sutochno:0.8, cian:0.6, yd_realty:0.6, avito:0.6, domclick:0.7}
+  flats:      {sutochno:1.1, cian:1.1, yd_realty:1.1, avito:1.1, ostrovok:0.8, yandex_travel:0.8, tvil:1.1, avito_travel:1.1, zhilibyli:1.1, kvartirka:1.1, onetwotrip:0.8, otello:0.8, hotels101:0.8, bronevik:0.7, t_travel:0.8, ozon_travel:0.8, tutu:0.8, gostigo:0.8},
+  aparthotel: {ostrovok:1.15, yandex_travel:1.1, sutochno:1.05, cian:0.85, yd_realty:0.85, avito:0.9, domclick:0.9, tvil:1.0, avito_travel:0.9, zhilibyli:0.9, kvartirka:0.9, onetwotrip:1.1, otello:1.1, hotels101:1.1, bronevik:1.05, t_travel:1.1, ozon_travel:1.05, tutu:1.1, gostigo:1.1},
+  hotel:      {ostrovok:1.2, yandex_travel:1.2, sutochno:0.8, cian:0.6, yd_realty:0.6, avito:0.6, domclick:0.7, tvil:0.8, avito_travel:0.6, zhilibyli:0.6, kvartirka:0.6, onetwotrip:1.2, otello:1.2, hotels101:1.2, bronevik:1.25, t_travel:1.1, ozon_travel:1.1, tutu:1.2, gostigo:1.2}
 };
 const RENT_TYPE_NAMES = {flats:'квартиры посуточно', aparthotel:'апарт-отель', hotel:'гостиница / мини-отель'};
 
@@ -239,10 +264,10 @@ const SEASON = {
 const CITY_MULT = {
   moscow: {yd_direct:0.9, tg_ads:0.9, cian:1.1, yd_realty:1.1, domclick:1.1, ostrovok:0.9},
   spb:    {yd_direct:0.95, tg_ads:0.95, cian:1.05, yd_realty:1.05, domclick:1.05},
-  resort: {sutochno:1.2, ostrovok:1.2, yandex_travel:1.2, cian:0.8, yd_realty:0.8, domclick:0.8},
+  resort: {sutochno:1.2, ostrovok:1.2, yandex_travel:1.2, tvil:1.2, avito_travel:1.1, cian:0.8, yd_realty:0.8, domclick:0.8},
   big:    {},
   mid:    {},
-  small:  {yd_maps:1.15, avito:1.1, sutochno:0.8, ostrovok:0.7, yandex_travel:0.7, bloggers:0.9}
+  small:  {yd_maps:1.15, avito:1.1, sutochno:0.8, ostrovok:0.7, yandex_travel:0.7, bloggers:0.9, tvil:0.7, zhilibyli:0.8, kvartirka:0.8, hotels101:0.8, gostigo:0.8}
 };
 
 const MONTHS = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
