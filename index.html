@@ -28,6 +28,7 @@
   .bar>div{height:100%;background:#2563eb}
   .rank{font-weight:700;color:#2563eb}
   .muted{color:#64748b;font-size:13px;margin:4px 0}
+  .group td{background:#f8fafc;font-weight:600;color:#475569;font-size:13px}
 </style>
 </head>
 <body>
@@ -45,9 +46,12 @@
     <label>Что продаёте
       <select id="cat"></select>
     </label>
+    <label>Город
+      <select id="city"></select>
+    </label>
     <label>Главная цель
       <select id="goal">
-        <option value="sales">Продажи товаров</option>
+        <option value="sales">Продажи товаров / бронирования</option>
         <option value="leads">Заявки / записи</option>
         <option value="awareness">Узнаваемость бренда</option>
       </select>
@@ -69,36 +73,51 @@
   <button id="go">Получить рекомендации</button>
   <div id="out"></div>
 
-  <p class="muted">Это расчёт по модели и вашим данным, а не прогноз результата. Без ваших CPL приложение опирается на типовые допущения о том, какие каналы подходят под категорию и цель. Проверяйте рекомендации небольшими тестами.</p>
+  <p class="muted">Это расчёт по модели и вашим данным, а не прогноз результата. Без ваших CPL приложение опирается на типовые допущения: пригодность каналов под категорию и цель, сезонность и грубые поправки по типу города. Условия и комиссии площадок аренды не проверялись, уточняйте их на сайтах. Проверяйте рекомендации небольшими тестами.</p>
 </main>
 
 <script>
-const KEY = 'advisor-v1';
+const KEY = 'advisor-v2';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// Каналы (порядок важен: он совпадает с массивами FIT и GOAL)
+// Каналы. group — для заголовков в таблице.
 const CH = [
-  {id:'tg_posts',  name:'Посевы в Telegram-каналах',
+  {id:'tg_posts', group:'Telegram и соцсети', name:'Посевы в Telegram-каналах',
    tip:'Купите размещения в 3–5 тематических каналах. Аудитория меньше, но доверие выше. Давайте каждому каналу свою ссылку или промокод, чтобы видеть, что сработало.'},
-  {id:'tg_own',    name:'Свой Telegram-канал',
+  {id:'tg_own', group:'Telegram и соцсети', name:'Свой Telegram-канал',
    tip:'Публикуйте 3–5 полезных постов в неделю с мягким упоминанием предложения. Эффект накапливается, поэтому за один месяц он обычно слабее платных каналов.'},
-  {id:'tg_ads',    name:'Telegram Ads',
+  {id:'tg_ads', group:'Telegram и соцсети', name:'Telegram Ads',
    tip:'Запустите рекламу с таргетом на тематические каналы. Тестируйте 2–3 объявления одновременно и оставляйте лучшее.'},
-  {id:'vk_ads',    name:'VK Реклама',
+  {id:'vk_ads', group:'Telegram и соцсети', name:'VK Реклама',
    tip:'Настройте сегменты по интересам и региону. Сравните 2 креатива неделю на небольшом бюджете.'},
-  {id:'yd_direct', name:'Яндекс Директ (поиск)',
-   tip:'Запустите поисковую кампанию по запросам «купить / заказать / цена + ваш продукт». Люди уже ищут предложение, поэтому канал хорош для продаж и заявок.'},
-  {id:'yd_maps',   name:'Яндекс Карты / Яндекс Бизнес',
-   tip:'Заполните карточку компании: фото, часы работы, услуги, отвечайте на отзывы. Для локальных услуг это бесплатный и стабильный источник клиентов.'},
-  {id:'avito',     name:'Авито (платное продвижение)',
-   tip:'Оформите объявление с фото и понятной ценой, поднимайте его платно в дни пикового спроса. Подходит для массового спроса и локальных услуг.'},
-  {id:'marketplaces', name:'Маркетплейсы (Ozon, WB, Яндекс Маркет)',
-   tip:'Для товаров: улучшите название, фото и описание карточки, затем продвигайте её внутри площадки. Имеет смысл, если товар уже продаётся там.'},
-  {id:'bloggers',  name:'Блогеры и интеграции',
+  {id:'bloggers', group:'Telegram и соцсети', name:'Блогеры и интеграции',
    tip:'Договоритесь о разовой интеграции с микроблогером вашей тематики и дайте ему персональный промокод, чтобы измерить результат.'},
-  {id:'seo',       name:'SEO и контент на сайте',
-   tip:'Публикуйте статьи и ответы на частые вопросы клиентов. Результат приходит медленно, зато трафик бесплатный и долгосрочный.'}
+
+  {id:'yd_direct', group:'Поиск и карты', name:'Яндекс Директ (поиск)',
+   tip:'Запустите поисковую кампанию по запросам «купить / заказать / цена + ваш продукт». Люди уже ищут предложение, поэтому канал хорош для продаж и заявок.'},
+  {id:'yd_maps', group:'Поиск и карты', name:'Яндекс Карты / Яндекс Бизнес',
+   tip:'Заполните карточку компании: фото, часы работы, услуги, отвечайте на отзывы. Для локальных услуг это бесплатный и стабильный источник клиентов.'},
+  {id:'seo', group:'Поиск и карты', name:'SEO и контент на сайте',
+   tip:'Публикуйте статьи и ответы на частые вопросы клиентов. Результат приходит медленно, зато трафик бесплатный и долгосрочный.'},
+
+  {id:'avito', group:'Объявления и маркетплейсы', name:'Авито (платное продвижение)',
+   tip:'Оформите объявление с фото и понятной ценой, поднимайте его платно в дни пикового спроса. Подходит для массового спроса и локальных услуг.'},
+  {id:'marketplaces', group:'Объявления и маркетплейсы', name:'Маркетплейсы (Ozon, WB, Яндекс Маркет)',
+   tip:'Для товаров: улучшите название, фото и описание карточки, затем продвигайте её внутри площадки. Имеет смысл, если товар уже продаётся там.'},
+
+  {id:'cian', group:'Аренда жилья', name:'ЦИАН',
+   tip:'Разместите объявление с фото, планировкой и ценой. Проверьте, принимает ли площадка посуточные объявления для вашего типа жилья, и включите платное продвижение в дни пикового спроса.'},
+  {id:'yd_realty', group:'Аренда жилья', name:'Яндекс Недвижимость',
+   tip:'Загрузите фото, точный адрес и цену. Объявление связано с Яндекс Картами, поэтому гости находят его по району. Поднимайте объявление платно перед сезоном.'},
+  {id:'domclick', group:'Аренда жилья', name:'Домклик (Сбер)',
+   tip:'Разместите объявление с фото и параметрами. Подходит, если аудитория ищет жильё через банковский сервис.'},
+  {id:'sutochno', group:'Аренда жилья', name:'Суточно.ру',
+   tip:'Профильная площадка для посуточной аренды. Заполните календарь, отвечайте на заявки быстро и собирайте отзывы: по ним гости выбирают жильё.'},
+  {id:'ostrovok', group:'Аренда жилья', name:'Ostrovok.ru',
+   tip:'Площадка для гостиниц и апартаментов, которой пользуются туристы и командировочные. Подходит для курортных и деловых городов. Уточните условия подключения апартаментов.'},
+  {id:'yandex_travel', group:'Аренда жилья', name:'Яндекс Путешествия',
+   tip:'Размещение через партнёрскую программу сервиса, связанного с Яндекс Поиском. Полезно для туристов, которые ищут жильё в конкретном городе.'}
 ];
 
 const CATS = {
@@ -111,43 +130,76 @@ const CATS = {
   other:        'Другое'
 };
 
-// Пригодность канала для категории, 0–10 (0 = не подходит). Порядок как в CH.
+const CITIES = {
+  moscow:  'Москва',
+  spb:     'Санкт-Петербург',
+  resort:  'Курортный город (Сочи, Анапа, Крым и др.)',
+  big:     'Город-миллионник (Казань, Екатеринбург и др.)',
+  mid:     'Средний город (100 тыс. – 1 млн жителей)',
+  small:   'Малый город или посёлок (до 100 тыс.)'
+};
+
+// Пригодность канала для категории, 0–10 (0 = не подходит).
 const FIT = {
-  retail_mass:  [6,4,6,6,6,3,7,10,5,3],
-  retail_niche: [7,6,5,5,5,3,4,7,8,4],
-  local:        [5,5,4,6,8,10,8,0,4,7],
-  b2b:          [4,4,6,4,8,6,2,0,3,8],
-  edu:          [7,7,6,6,7,4,3,0,8,6],
-  rental:       [7,7,5,5,8,8,6,0,6,8],
-  other:        [5,5,5,5,5,5,5,5,5,5]
+  retail_mass:  {tg_posts:6, tg_own:4, tg_ads:6, vk_ads:6, bloggers:5, yd_direct:6, yd_maps:3, seo:3, avito:7, marketplaces:10, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0},
+  retail_niche: {tg_posts:7, tg_own:6, tg_ads:5, vk_ads:5, bloggers:8, yd_direct:5, yd_maps:3, seo:4, avito:4, marketplaces:7, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0},
+  local:        {tg_posts:5, tg_own:5, tg_ads:4, vk_ads:6, bloggers:4, yd_direct:8, yd_maps:10, seo:7, avito:8, marketplaces:0, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0},
+  b2b:          {tg_posts:4, tg_own:4, tg_ads:6, vk_ads:4, bloggers:3, yd_direct:8, yd_maps:6, seo:8, avito:2, marketplaces:0, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0},
+  edu:          {tg_posts:7, tg_own:7, tg_ads:6, vk_ads:6, bloggers:8, yd_direct:7, yd_maps:4, seo:6, avito:3, marketplaces:0, cian:0, yd_realty:0, domclick:0, sutochno:0, ostrovok:0, yandex_travel:0},
+  rental:       {tg_posts:7, tg_own:7, tg_ads:5, vk_ads:5, bloggers:6, yd_direct:8, yd_maps:8, seo:8, avito:6, marketplaces:0, cian:7, yd_realty:8, domclick:6, sutochno:10, ostrovok:9, yandex_travel:8},
+  other:        {tg_posts:5, tg_own:5, tg_ads:5, vk_ads:5, bloggers:5, yd_direct:5, yd_maps:5, seo:5, avito:5, marketplaces:5, cian:2, yd_realty:2, domclick:2, sutochno:2, ostrovok:2, yandex_travel:2}
 };
 
-// Пригодность канала для цели, 0–10. Порядок как в CH.
+// Пригодность канала для цели, 0–10.
 const GOAL = {
-  sales:     [6,5,6,6,9,6,7,9,6,5],
-  leads:     [6,6,7,6,9,8,6,3,6,7],
-  awareness: [8,8,7,7,4,3,3,6,9,4]
+  sales:     {tg_posts:6, tg_own:5, tg_ads:6, vk_ads:6, bloggers:6, yd_direct:9, yd_maps:6, seo:5, avito:7, marketplaces:9, cian:5, yd_realty:6, domclick:5, sutochno:8, ostrovok:7, yandex_travel:6},
+  leads:     {tg_posts:6, tg_own:6, tg_ads:7, vk_ads:6, bloggers:6, yd_direct:9, yd_maps:8, seo:7, avito:6, marketplaces:3, cian:8, yd_realty:8, domclick:7, sutochno:8, ostrovok:6, yandex_travel:6},
+  awareness: {tg_posts:8, tg_own:8, tg_ads:7, vk_ads:7, bloggers:9, yd_direct:4, yd_maps:3, seo:4, avito:3, marketplaces:6, cian:4, yd_realty:4, domclick:4, sutochno:5, ostrovok:4, yandex_travel:5}
 };
 
-// Сезонность на следующий месяц (0 = январь). Грубые допущения, подправьте по своим данным.
+// Сезонность на следующий месяц (0 = январь). Грубые допущения.
 const SEASON = {
   edu:         {0:1.2, 1:1.1, 8:1.2, 9:1.1, 6:0.8, 7:0.9, 11:0.9},
   retail_mass: {0:0.9, 9:1.1, 10:1.3, 11:1.4},
   rental:      {0:0.8, 1:0.8, 4:1.1, 5:1.3, 6:1.4, 7:1.3, 11:0.9}
 };
+
+// Поправки по типу города: умножаем оценку канала. Нет записи = 1.
+const CITY_MULT = {
+  moscow: {yd_direct:0.9, tg_ads:0.9, cian:1.1, yd_realty:1.1, domclick:1.1, ostrovok:0.9},
+  spb:    {yd_direct:0.95, tg_ads:0.95, cian:1.05, yd_realty:1.05, domclick:1.05},
+  resort: {sutochno:1.2, ostrovok:1.2, yandex_travel:1.2, cian:0.8, yd_realty:0.8, domclick:0.8},
+  big:    {},
+  mid:    {},
+  small:  {yd_maps:1.15, avito:1.1, sutochno:0.8, ostrovok:0.7, yandex_travel:0.7, bloggers:0.9}
+};
+
 const MONTHS = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
 
-function season(cat, m){ return (SEASON[cat] && SEASON[cat][m]) || 1; }
+// Сезонность с учётом города: для аренды вне курортов эффект слабее.
+function season(cat, m, city){
+  let raw = (SEASON[cat] && SEASON[cat][m]) || 1;
+  if (cat === 'rental' && city !== 'resort') raw = 1 + (raw - 1) * 0.5;
+  return raw;
+}
 
 function buildForm(){
   $('cat').innerHTML = Object.entries(CATS).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  $('city').innerHTML = Object.entries(CITIES).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
   const defaults = ['tg_posts','yd_direct','yd_maps'];
-  $('chRows').innerHTML = CH.map(c => `
-    <tr>
+  let html = '', lastGroup = '';
+  CH.forEach(c => {
+    if (c.group !== lastGroup) {
+      html += `<tr class="group"><td colspan="3">${esc(c.group)}</td></tr>`;
+      lastGroup = c.group;
+    }
+    html += `<tr>
       <td><input type="checkbox" id="on_${c.id}" ${defaults.includes(c.id)?'checked':''}></td>
       <td>${esc(c.name)}</td>
       <td><input type="number" id="cpl_${c.id}" min="0" placeholder="—"></td>
-    </tr>`).join('');
+    </tr>`;
+  });
+  $('chRows').innerHTML = html;
 }
 
 function save(){
@@ -174,6 +226,7 @@ function out(html){ $('out').innerHTML = html; }
 
 function recommend(){
   const cat = $('cat').value;
+  const city = $('city').value;
   const goal = $('goal').value;
   const budget = parseFloat($('budget').value) || 0;
   const name = $('name').value.trim();
@@ -182,18 +235,19 @@ function recommend(){
   if (budget <= 0) return out('<div class="card">Укажите бюджет на месяц: от него зависит распределение.</div>');
 
   const picked = CH
-    .map((c, i) => ({c, i, on: $('on_' + c.id).checked, cpl: parseFloat($('cpl_' + c.id).value) || 0}))
-    .filter(x => x.on && FIT[cat][x.i] > 0);
+    .map(c => ({c, on: $('on_' + c.id).checked, cpl: parseFloat($('cpl_' + c.id).value) || 0}))
+    .filter(x => x.on && FIT[cat][x.c.id] > 0);
 
-  if (!picked.length) return out('<div class="card">Отметьте хотя бы один канал, подходящий вашей категории. Например, маркетплейсы не подходят для услуг.</div>');
+  if (!picked.length) return out('<div class="card">Для этой категории нет отмеченных подходящих каналов. Например, маркетплейсы не подходят для услуг, а площадки аренды — для товаров.</div>');
 
-  // Медиана CPL среди каналов, где он известен
   const cpls = picked.filter(x => x.cpl > 0).map(x => x.cpl).sort((a, b) => a - b);
   const med = cpls.length ? cpls[Math.floor(cpls.length / 2)] : 0;
-  const s = season(cat, nm);
+  const s = season(cat, nm, city);
+  const cm = CITY_MULT[city] || {};
 
   const scored = picked.map(x => {
-    const base = (0.6 * FIT[cat][x.i] + 0.4 * GOAL[goal][x.i]) * s;
+    const id = x.c.id;
+    const base = (0.6 * FIT[cat][id] + 0.4 * GOAL[goal][id]) * s * (cm[id] || 1);
     let bonus = 0;
     if (x.cpl > 0 && med > 0) bonus = Math.max(-2, Math.min(2, 2 * (med / x.cpl - 1)));
     return {...x, score: base + bonus};
@@ -203,7 +257,7 @@ function recommend(){
   const weights = top.map(x => Math.max(x.score, 0.1) ** 2);
   const sumW = weights.reduce((a, b) => a + b, 0);
 
-  let html = `<div class="card"><h2>Рекомендация на ${MONTHS[nm]}</h2>
+  let html = `<div class="card"><h2>Рекомендация на ${MONTHS[nm]} · ${esc(CITIES[city])}</h2>
     <p>${name ? esc(name) + ': ' : ''}лучше всего сработают каналы ниже. Бюджет распределён пропорционально оценке эффективности.</p>`;
 
   if (budget < 20000 && top.length > 2) {

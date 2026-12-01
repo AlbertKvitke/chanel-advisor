@@ -1,4 +1,4 @@
-const CACHE = 'advisor-v1';
+const CACHE = 'advisor-v2';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', e => {
