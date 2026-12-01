@@ -1,13 +1,29 @@
 {
+  "id": "/chanel-advisor/",
   "name": "Советник по каналам продвижения",
   "short_name": "Каналы",
+  "description": "Подсказывает, какие каналы продвижения и площадки бронирования выбрать на ближайший месяц, с учётом категории, цели, города и вашего CPL.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f5f7fb",
   "theme_color": "#2563eb",
   "lang": "ru",
+  "dir": "ltr",
+  "categories": ["business", "productivity"],
   "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Новый расчёт",
+      "short_name": "Расчёт",
+      "url": "./index.html",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }
