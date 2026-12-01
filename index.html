@@ -46,9 +46,32 @@
     <label>Что продаёте
       <select id="cat"></select>
     </label>
-    <label>Город
-      <select id="city"></select>
+    <div id="rentTypeRow" style="display:none">
+      <label>Тип размещения
+        <select id="rentType">
+          <option value="flats">Квартиры посуточно</option>
+          <option value="aparthotel">Апарт-отель</option>
+          <option value="hotel">Гостиница / мини-отель</option>
+        </select>
+      </label>
+    </div>
+    <label>Город (начните вводить название)
+      <input id="city" list="cityList" placeholder="Например: Казань" autocomplete="off">
+      <datalist id="cityList"></datalist>
     </label>
+    <div id="cityTypeRow" style="display:none">
+      <label>Такого города нет в списке. Выберите тип города
+        <select id="cityType">
+          <option value="">— выберите —</option>
+          <option value="moscow">Москва</option>
+          <option value="spb">Санкт-Петербург</option>
+          <option value="resort">Курортный город</option>
+          <option value="big">Город-миллионник</option>
+          <option value="mid">Средний город (100 тыс. – 1 млн)</option>
+          <option value="small">Малый город или посёлок (до 100 тыс.)</option>
+        </select>
+      </label>
+    </div>
     <label>Главная цель
       <select id="goal">
         <option value="sales">Продажи товаров / бронирования</option>
@@ -77,9 +100,10 @@
 </main>
 
 <script>
-const KEY = 'advisor-v2';
+const KEY = 'advisor-v3';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).trim().toLowerCase().replace(/ё/g, 'е');
 
 // Каналы. group — для заголовков в таблице.
 const CH = [
@@ -130,14 +154,53 @@ const CATS = {
   other:        'Другое'
 };
 
-const CITIES = {
-  moscow:  'Москва',
-  spb:     'Санкт-Петербург',
-  resort:  'Курортный город (Сочи, Анапа, Крым и др.)',
-  big:     'Город-миллионник (Казань, Екатеринбург и др.)',
-  mid:     'Средний город (100 тыс. – 1 млн жителей)',
-  small:   'Малый город или посёлок (до 100 тыс.)'
+// Типы города. Ключ — тип, значение — подпись.
+const TIER_NAMES = {
+  moscow: 'Москва',
+  spb: 'Санкт-Петербург',
+  resort: 'Курортный город',
+  big: 'Город-миллионник',
+  mid: 'Средний город',
+  small: 'Малый город или посёлок'
 };
+
+// Города по названиям. Тип назначен по численности населения и курортному статусу.
+// Города, которых нет в списке, выбираются тип вручную (поле «Тип города»).
+const CITY_TIERS = {
+  'Москва': 'moscow',
+  'Санкт-Петербург': 'spb',
+  // Миллионники
+  'Новосибирск':'big','Екатеринбург':'big','Казань':'big','Нижний Новгород':'big','Челябинск':'big',
+  'Самара':'big','Омск':'big','Ростов-на-Дону':'big','Уфа':'big','Красноярск':'big','Пермь':'big',
+  'Воронеж':'big','Волгоград':'big',
+  // Курорты
+  'Сочи':'resort','Анапа':'resort','Геленджик':'resort','Ялта':'resort','Алушта':'resort',
+  'Евпатория':'resort','Феодосия':'resort','Судак':'resort','Кисловодск':'resort','Ессентуки':'resort',
+  'Пятигорск':'resort','Туапсе':'resort',
+  // Средние города (100 тыс. – 1 млн)
+  'Краснодар':'mid','Саратов':'mid','Тюмень':'mid','Тольятти':'mid','Ижевск':'mid','Барнаул':'mid',
+  'Ульяновск':'mid','Иркутск':'mid','Хабаровск':'mid','Ярославль':'mid','Владивосток':'mid',
+  'Махачкала':'mid','Томск':'mid','Оренбург':'mid','Кемерово':'mid','Новокузнецк':'mid','Рязань':'mid',
+  'Астрахань':'mid','Набережные Челны':'mid','Пенза':'mid','Липецк':'mid','Киров':'mid','Чебоксары':'mid',
+  'Тула':'mid','Калининград':'mid','Курск':'mid','Ставрополь':'mid','Улан-Удэ':'mid','Тверь':'mid',
+  'Магнитогорск':'mid','Иваново':'mid','Брянск':'mid','Белгород':'mid','Сургут':'mid','Владимир':'mid',
+  'Нижний Тагил':'mid','Архангельск':'mid','Чита':'mid','Калуга':'mid','Смоленск':'mid','Волжский':'mid',
+  'Курган':'mid','Орёл':'mid','Череповец':'mid','Вологда':'mid','Саранск':'mid','Якутск':'mid',
+  'Подольск':'mid','Мурманск':'mid','Тамбов':'mid','Стерлитамак':'mid','Грозный':'mid','Кострома':'mid',
+  'Петрозаводск':'mid','Нальчик':'mid','Новороссийск':'mid','Таганрог':'mid','Армавир':'mid',
+  'Сызрань':'mid','Королёв':'mid','Балашиха':'mid','Химки':'mid','Мытищи':'mid','Люберцы':'mid',
+  'Красногорск':'mid','Севастополь':'mid','Симферополь':'mid','Петропавловск-Камчатский':'mid',
+  'Благовещенск':'mid','Южно-Сахалинск':'mid','Комсомольск-на-Амуре':'mid','Норильск':'mid',
+  'Братск':'mid','Ангарск':'mid','Бийск':'mid','Элиста':'mid','Владикавказ':'mid','Черкесск':'mid',
+  'Майкоп':'mid','Йошкар-Ола':'mid','Абакан':'mid','Кызыл':'mid','Ханты-Мансийск':'mid','Салават':'mid'
+};
+
+// Синонимы и сокращения
+const CITY_ALIASES = {'питер':'Санкт-Петербург','спб':'Санкт-Петербург','мск':'Москва','ростов':'Ростов-на-Дону','нижний':'Нижний Новгород','краснодарский край':'Краснодар'};
+
+const CITY_TIER_NORM = {};
+Object.keys(CITY_TIERS).forEach(n => { CITY_TIER_NORM[norm(n)] = CITY_TIERS[n]; });
+Object.keys(CITY_ALIASES).forEach(a => { CITY_TIER_NORM[norm(a)] = CITY_TIERS[CITY_ALIASES[a]]; });
 
 // Пригодность канала для категории, 0–10 (0 = не подходит).
 const FIT = {
@@ -156,6 +219,14 @@ const GOAL = {
   leads:     {tg_posts:6, tg_own:6, tg_ads:7, vk_ads:6, bloggers:6, yd_direct:9, yd_maps:8, seo:7, avito:6, marketplaces:3, cian:8, yd_realty:8, domclick:7, sutochno:8, ostrovok:6, yandex_travel:6},
   awareness: {tg_posts:8, tg_own:8, tg_ads:7, vk_ads:7, bloggers:9, yd_direct:4, yd_maps:3, seo:4, avito:3, marketplaces:6, cian:4, yd_realty:4, domclick:4, sutochno:5, ostrovok:4, yandex_travel:5}
 };
+
+// Тип посуточного размещения: множитель для каналов (только для категории «аренда»).
+const RENT_TYPE_MULT = {
+  flats:      {sutochno:1.1, cian:1.1, yd_realty:1.1, avito:1.1, ostrovok:0.8, yandex_travel:0.8},
+  aparthotel: {ostrovok:1.15, yandex_travel:1.1, sutochno:1.05, cian:0.85, yd_realty:0.85, avito:0.9, domclick:0.9},
+  hotel:      {ostrovok:1.2, yandex_travel:1.2, sutochno:0.8, cian:0.6, yd_realty:0.6, avito:0.6, domclick:0.7}
+};
+const RENT_TYPE_NAMES = {flats:'квартиры посуточно', aparthotel:'апарт-отель', hotel:'гостиница / мини-отель'};
 
 // Сезонность на следующий месяц (0 = январь). Грубые допущения.
 const SEASON = {
@@ -176,16 +247,31 @@ const CITY_MULT = {
 
 const MONTHS = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
 
-// Сезонность с учётом города: для аренды вне курортов эффект слабее.
-function season(cat, m, city){
+// Сезонность с учётом типа города: для аренды вне курортов эффект слабее.
+function season(cat, m, tier){
   let raw = (SEASON[cat] && SEASON[cat][m]) || 1;
-  if (cat === 'rental' && city !== 'resort') raw = 1 + (raw - 1) * 0.5;
+  if (cat === 'rental' && tier !== 'resort') raw = 1 + (raw - 1) * 0.5;
   return raw;
+}
+
+// Тип города: из списка по названию, иначе из ручного выбора.
+function resolveTier(){
+  const key = norm($('city').value);
+  if (key && CITY_TIER_NORM[key]) return CITY_TIER_NORM[key];
+  return $('cityType').value || null;
+}
+
+function updateForm(){
+  const cat = $('cat').value;
+  $('rentTypeRow').style.display = cat === 'rental' ? '' : 'none';
+  const key = norm($('city').value);
+  const known = !!CITY_TIER_NORM[key];
+  $('cityTypeRow').style.display = (key && !known) ? '' : 'none';
 }
 
 function buildForm(){
   $('cat').innerHTML = Object.entries(CATS).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
-  $('city').innerHTML = Object.entries(CITIES).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  $('cityList').innerHTML = Object.keys(CITY_TIERS).map(n => `<option value="${esc(n)}"></option>`).join('');
   const defaults = ['tg_posts','yd_direct','yd_maps'];
   let html = '', lastGroup = '';
   CH.forEach(c => {
@@ -205,7 +291,7 @@ function buildForm(){
 function save(){
   const d = {};
   document.querySelectorAll('input,select').forEach(el => {
-    d[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    if (el.id) d[el.id] = el.type === 'checkbox' ? el.checked : el.value;
   });
   try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e) {}
 }
@@ -226,12 +312,15 @@ function out(html){ $('out').innerHTML = html; }
 
 function recommend(){
   const cat = $('cat').value;
-  const city = $('city').value;
   const goal = $('goal').value;
   const budget = parseFloat($('budget').value) || 0;
   const name = $('name').value.trim();
+  const cityName = $('city').value.trim();
   const nm = (new Date().getMonth() + 1) % 12; // следующий месяц
 
+  if (!cityName) return out('<div class="card">Укажите город.</div>');
+  const tier = resolveTier();
+  if (!tier) return out('<div class="card">Города «' + esc(cityName) + '» нет в списке. Выберите тип города ниже.</div>');
   if (budget <= 0) return out('<div class="card">Укажите бюджет на месяц: от него зависит распределение.</div>');
 
   const picked = CH
@@ -242,12 +331,14 @@ function recommend(){
 
   const cpls = picked.filter(x => x.cpl > 0).map(x => x.cpl).sort((a, b) => a - b);
   const med = cpls.length ? cpls[Math.floor(cpls.length / 2)] : 0;
-  const s = season(cat, nm, city);
-  const cm = CITY_MULT[city] || {};
+  const s = season(cat, nm, tier);
+  const cm = CITY_MULT[tier] || {};
+  const rentType = $('rentType').value;
+  const rm = cat === 'rental' ? (RENT_TYPE_MULT[rentType] || {}) : {};
 
   const scored = picked.map(x => {
     const id = x.c.id;
-    const base = (0.6 * FIT[cat][id] + 0.4 * GOAL[goal][id]) * s * (cm[id] || 1);
+    const base = (0.6 * FIT[cat][id] + 0.4 * GOAL[goal][id]) * s * (cm[id] || 1) * (rm[id] || 1);
     let bonus = 0;
     if (x.cpl > 0 && med > 0) bonus = Math.max(-2, Math.min(2, 2 * (med / x.cpl - 1)));
     return {...x, score: base + bonus};
@@ -257,7 +348,10 @@ function recommend(){
   const weights = top.map(x => Math.max(x.score, 0.1) ** 2);
   const sumW = weights.reduce((a, b) => a + b, 0);
 
-  let html = `<div class="card"><h2>Рекомендация на ${MONTHS[nm]} · ${esc(CITIES[city])}</h2>
+  const where = cityName + ' · ' + TIER_NAMES[tier];
+  const subtitle = cat === 'rental' ? ' · ' + RENT_TYPE_NAMES[rentType] : '';
+
+  let html = `<div class="card"><h2>Рекомендация на ${MONTHS[nm]} · ${esc(where)}${esc(subtitle)}</h2>
     <p>${name ? esc(name) + ': ' : ''}лучше всего сработают каналы ниже. Бюджет распределён пропорционально оценке эффективности.</p>`;
 
   if (budget < 20000 && top.length > 2) {
@@ -283,8 +377,9 @@ function recommend(){
 
 buildForm();
 load();
-document.addEventListener('input', save);
-document.addEventListener('change', save);
+updateForm();
+document.addEventListener('input', () => { updateForm(); save(); });
+document.addEventListener('change', () => { updateForm(); save(); });
 $('go').addEventListener('click', recommend);
 
 if ('serviceWorker' in navigator) {
